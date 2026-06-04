@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Digest Reader</title>
+  <meta name="description" content="A personal weekly digest website for crypto, regulation, podcasts, tweets, and cross-domain ideas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --space-16: 4rem; --space-20: 5rem;
+
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #f3f0ec;
+      --color-border: #d4d1ca;
+      --color-divider: #dcd9d5;
+      --color-text: #28251d;
+      --color-text-muted: #6f6d68;
+      --color-text-faint: #a6a29a;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-highlight: #dce9e6;
+      --color-blue: #006494;
+      --color-success: #437a22;
+      --color-purple: #7a39bb;
+      --shadow-sm: 0 1px 2px rgba(29, 25, 20, 0.05);
+      --shadow-md: 0 8px 24px rgba(29, 25, 20, 0.08);
+      --shadow-lg: 0 18px 42px rgba(29, 25, 20, 0.12);
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --content-default: 1040px;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1c1b19;
+      --color-surface-2: #201f1d;
+      --color-surface-offset: #23211e;
+      --color-border: #393836;
+      --color-divider: #2a2927;
+      --color-text: #e4e1da;
+      --color-text-muted: #a8a49b;
+      --color-text-faint: #706d66;
+      --color-primary: #62aab4;
+      --color-primary-hover: #7fc1ca;
+      --color-primary-highlight: #2b3838;
+      --color-blue: #7daed1;
+      --color-success: #92c86a;
+      --color-purple: #c298eb;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.28);
+      --shadow-lg: 0 18px 42px rgba(0,0,0,0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--color-bg), var(--color-surface-offset));
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--color-primary); text-decoration: none; transition: color var(--transition); }
+    a:hover { color: var(--color-primary-hover); }
+    img, svg { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+    .skip-link {
+      position: absolute; left: var(--space-4); top: -40px; background: var(--color-primary); color: white;
+      padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); z-index: 1000;
+    }
+    .skip-link:focus { top: var(--space-4); }
+
+    .shell { max-width: calc(var(--content-default) + 2rem); margin: 0 auto; padding: var(--space-4); }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+      padding: var(--space-3) 0 var(--space-6);
+    }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--color-surface);
+      border: 1px solid rgba(40,37,29,0.12); box-shadow: var(--shadow-sm); color: var(--color-primary);
+      display: grid; place-items: center;
+    }
+    .brand-meta small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; }
+    .brand-meta strong { font-size: var(--text-sm); font-weight: 600; }
+
+    .theme-toggle {
+      min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; padding: 0;
+      border: 1px solid rgba(40,37,29,0.12); border-radius: var(--radius-full); background: var(--color-surface);
+      color: var(--color-text); box-shadow: var(--shadow-sm); cursor: pointer;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--color-surface), var(--color-surface-2));
+      border: 1px solid rgba(40,37,29,0.12);
+      border-radius: 28px;
+      padding: clamp(var(--space-6), 4vw, var(--space-12));
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(1,105,111,0.1), transparent 35%),
+        radial-gradient(circle at 100% 0%, rgba(0,100,148,0.08), transparent 32%);
+      pointer-events: none;
+    }
+    .hero-grid { position: relative; display: grid; gap: var(--space-8); }
+    .eyebrow {
+      display: inline-flex; gap: var(--space-2); align-items: center;
+      padding: 0.35rem 0.7rem; border-radius: var(--radius-full); background: var(--color-primary-highlight);
+      color: var(--color-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em;
+      margin-bottom: var(--space-4);
+    }
+    h1 {
+      margin: 0; font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 4.75rem);
+      line-height: 0.96; letter-spacing: -0.03em; max-width: 10ch;
+    }
+    .hero p {
+      margin: var(--space-4) 0 0; max-width: 58ch; color: var(--color-text-muted);
+    }
+    .topic-row, .meta-row, .headline-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .topic-chip, .meta-chip, .headline-link {
+      border-radius: var(--radius-full); border: 1px solid rgba(40,37,29,0.12);
+      background: var(--color-surface); box-shadow: var(--shadow-sm);
+    }
+    .topic-chip, .meta-chip {
+      padding: 0.4rem 0.75rem; color: var(--color-text-muted); font-size: var(--text-xs);
+    }
+    .headline-wrap { display: grid; gap: var(--space-3); }
+    .headline-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-text-muted); }
+    .headline-link {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.85rem;
+      color: var(--color-text); font-size: var(--text-sm); transition: transform var(--transition), border-color var(--transition), color var(--transition);
+    }
+    .headline-link:hover { transform: translateY(-1px); border-color: var(--color-primary); color: var(--color-primary); }
+
+    main { display: grid; gap: var(--space-6); padding: var(--space-10) 0 var(--space-16); }
+    .section-card {
+      background: var(--color-surface); border: 1px solid rgba(40,37,29,0.12); border-radius: 22px;
+      box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .section-head {
+      display: flex; justify-content: space-between; gap: var(--space-4); align-items: start;
+      padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid var(--color-divider);
+    }
+    .section-head small {
+      display: block; margin-bottom: var(--space-2); color: var(--color-text-muted); font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .section-head h2 { margin: 0; font-size: var(--text-lg); line-height: 1.15; }
+    .section-tag {
+      padding: 0.35rem 0.7rem; border-radius: var(--radius-full); background: var(--color-surface-offset);
+      color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap;
+    }
+    .section-copy { padding: 0 var(--space-6) var(--space-5); color: var(--color-text-muted); max-width: 72ch; }
+
+    .items {
+      display: grid; gap: var(--space-4); padding: 0 var(--space-6) var(--space-6);
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    }
+    .item {
+      background: var(--color-surface-2); border: 1px solid rgba(40,37,29,0.1); border-radius: 18px;
+      padding: var(--space-4); min-height: 190px; display: grid; gap: var(--space-3); align-content: start;
+    }
+    .item-top { display: flex; justify-content: space-between; gap: var(--space-3); align-items: start; }
+    .item h3 { margin: 0; font-size: var(--text-base); line-height: 1.2; }
+    .item time, .item .mini { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .item p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 0.25rem 0.6rem; border-radius: var(--radius-full);
+      background: var(--color-surface-offset); color: var(--color-text-muted); font-size: var(--text-xs);
+    }
+    .pill.accent { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .pill.success { background: rgba(67,122,34,0.12); color: var(--color-success); }
+    .pill.blue { background: rgba(0,100,148,0.1); color: var(--color-blue); }
+    .pill.purple { background: rgba(122,57,187,0.12); color: var(--color-purple); }
+
+    details {
+      border-top: 1px solid var(--color-divider);
+      padding: 0 var(--space-6);
+      background: color-mix(in srgb, var(--color-surface) 86%, var(--color-primary-highlight));
+    }
+    summary {
+      cursor: pointer; list-style: none; padding: var(--space-4) 0; font-weight: 600; display: flex; justify-content: space-between; gap: var(--space-4);
+    }
+    summary::-webkit-details-marker { display: none; }
+    .detail-body { padding: 0 0 var(--space-5); color: var(--color-text-muted); display: grid; gap: var(--space-3); }
+
+    footer {
+      padding: var(--space-6) 0 var(--space-12); color: var(--color-text-muted); font-size: var(--text-sm);
+      display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; border-top: 1px solid var(--color-divider);
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding: var(--space-3); }
+      .topbar { padding-bottom: var(--space-4); }
+      .section-head, .section-copy, .items, details { padding-left: var(--space-4); padding-right: var(--space-4); }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand" aria-label="Weekly digest home">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 9h18"></path>
+            <path d="M7 16h12"></path>
+            <path d="M7 23h18"></path>
+            <path d="M22 13l3 3-3 3"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <small>Personal research surface</small>
+          <strong>Weekly Digest Reader</strong>
+        </div>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Saturday reading page · Hong Kong time</div>
+          <h1>Read the week in one place.</h1>
+          <p>This webpage is meant to be your single reading surface. You visit it each week and scan headlines first, then jump straight into details on Byron Gilliam, Vitalik, Matt Hougan, regulation, launches, tweets, podcasts, and one standout idea.</p>
+        </div>
+
+        <div class="meta-row" aria-label="digest metadata">
+          <span class="meta-chip">Edition: Replace with each Saturday date</span>
+          <span class="meta-chip">Format: Website only</span>
+          <span class="meta-chip">Update style: Manual now, scriptable later</span>
+        </div>
+
+        <div class="topic-row" aria-label="topics covered">
+          <span class="topic-chip">Blockchain</span>
+          <span class="topic-chip">Self-improvement</span>
+          <span class="topic-chip">AI</span>
+          <span class="topic-chip">Stablecoins</span>
+          <span class="topic-chip">Tokenized assets</span>
+          <span class="topic-chip">Regulation</span>
+        </div>
+
+        <div class="headline-wrap">
+          <div class="headline-label">Headlines · click to jump</div>
+          <div class="headline-grid">
+            <a class="headline-link" href="#byron">Byron Gilliam breakdown</a>
+            <a class="headline-link" href="#vitalik">Vitalik tweets</a>
+            <a class="headline-link" href="#hougan">Matt Hougan CIO memo</a>
+            <a class="headline-link" href="#regulation">Clarity / GENIUS / APAC regulation</a>
+            <a class="headline-link" href="#launches">Stablecoin and tokenized launches</a>
+            <a class="headline-link" href="#tweets">Top 3 tweets</a>
+            <a class="headline-link" href="#podcasts">Top 3 podcasts</a>
+            <a class="headline-link" href="#idea">Most innovative idea</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="section-card" id="byron">
+        <div class="section-head">
+          <div>
+            <small>Markets lens</small>
+            <h2>Byron Gilliam’s breakdown</h2>
+          </div>
+          <span class="section-tag">Blockworks</span>
+        </div>
+        <div class="section-copy">Use this section for the cleanest weekly summary of Byron Gilliam’s key argument, supporting points, and why it matters for institutions, tokenization, or crypto market structure.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Main thesis</h3><span class="mini">Fill weekly</span></div>
+            <p>Replace this card with a 2–3 sentence summary of the week’s central argument and the link to the original piece.</p>
+            <div class="pill-row"><span class="pill accent">Narrative</span><span class="pill">Markets</span><span class="pill">Institutions</span></div>
+          </article>
+        </div>
+        <details>
+          <summary><span>What to include here</span><span>+</span></summary>
+          <div class="detail-body">
+            <div>Suggested fields: headline, one-paragraph summary, two bullet implications, and source link.</div>
+            <div>Best use: summarize rather than copy; keep this scannable.</div>
+          </div>
+        </details>
+      </section>
+
+      <section class="section-card" id="vitalik">
+        <div class="section-head">
+          <div>
+            <small>Protocol thinking</small>
+            <h2>Vitalik’s tweets this week</h2>
+          </div>
+          <span class="section-tag">Ethereum</span>
+        </div>
+        <div class="section-copy">Highlight the tweets or threads that matter most for Ethereum roadmap, coordination, decentralization, L2s, privacy, identity, or governance.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Tweet / thread #1</h3><time>Paste date</time></div>
+            <p>One-line takeaway plus why it matters.</p>
+            <div class="pill-row"><span class="pill accent">Blockchain</span><span class="pill blue">Research</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>Tweet / thread #2</h3><time>Paste date</time></div>
+            <p>Use this card for the second strongest protocol or philosophy signal of the week.</p>
+            <div class="pill-row"><span class="pill accent">Ethereum</span><span class="pill">Governance</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="hougan">
+        <div class="section-head">
+          <div>
+            <small>Macro view</small>
+            <h2>Matt Hougan’s weekly CIO memo</h2>
+          </div>
+          <span class="section-tag">Bitwise</span>
+        </div>
+        <div class="section-copy">Use this for CIO-style framing: ETF flows, institutional positioning, market context, and the single point that matters most for your work.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Core memo takeaway</h3><span class="mini">Weekly note</span></div>
+            <p>Summarize the memo in plain language and add your own why-it-matters sentence.</p>
+            <div class="pill-row"><span class="pill accent">Macro</span><span class="pill">Flows</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="regulation">
+        <div class="section-head">
+          <div>
+            <small>Policy tracker</small>
+            <h2>Clarity Act, GENIUS Bill, and APAC regulation</h2>
+          </div>
+          <span class="section-tag">US · Japan · HK · Korea · Singapore</span>
+        </div>
+        <div class="section-copy">Track the items that are actually decision-relevant: licensing changes, reserve requirements, issuer rules, tokenized asset permissions, and meaningful political movement.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>United States</h3><span class="mini">CLARITY / GENIUS</span></div>
+            <p>Add the weekly status change, key hearing / vote / statement, and why it matters.</p>
+            <div class="pill-row"><span class="pill accent">Stablecoins</span><span class="pill">Legislation</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>APAC</h3><span class="mini">JP / HK / KR / SG</span></div>
+            <p>Add the most important stablecoin or tokenized asset regulation developments from the region.</p>
+            <div class="pill-row"><span class="pill accent">APAC</span><span class="pill">Tokenization</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="launches">
+        <div class="section-head">
+          <div>
+            <small>Launch radar</small>
+            <h2>Stablecoin and tokenized asset launches</h2>
+          </div>
+          <span class="section-tag">Products</span>
+        </div>
+        <div class="section-copy">Use this section to list launches that materially matter: new stablecoins, tokenized deposits, treasury products, fund wrappers, exchange integrations, or distribution milestones.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Launch #1</h3><span class="mini">Issuer / chain</span></div>
+            <p>Brief description of product, users, and why it is worth tracking.</p>
+            <div class="pill-row"><span class="pill accent">Launch</span><span class="pill success">RWA</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>Launch #2</h3><span class="mini">Issuer / chain</span></div>
+            <p>Add a second launch or a material distribution partnership.</p>
+            <div class="pill-row"><span class="pill accent">Stablecoin</span><span class="pill blue">Infrastructure</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="tweets">
+        <div class="section-head">
+          <div>
+            <small>Top social reading</small>
+            <h2>Top 3 tweets this week</h2>
+          </div>
+          <span class="section-tag">Blockchain · Self-improvement · AI</span>
+        </div>
+        <div class="section-copy">You said the tweet topics should focus on blockchain, self-improvement, and AI, so this section is structured as one winner in each category.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Top blockchain tweet</h3><span class="mini">Author</span></div>
+            <p>Paste the link and add one sentence on why it earned the spot.</p>
+            <div class="pill-row"><span class="pill accent">Blockchain</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>Top self-improvement tweet</h3><span class="mini">Author</span></div>
+            <p>Pick the most practical idea, not the most motivational one.</p>
+            <div class="pill-row"><span class="pill success">Self-improvement</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>Top AI tweet</h3><span class="mini">Author</span></div>
+            <p>Use this for the strongest AI insight, model update, workflow, or framing.</p>
+            <div class="pill-row"><span class="pill purple">AI</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="podcasts">
+        <div class="section-head">
+          <div>
+            <small>Top listening</small>
+            <h2>Top 3 podcasts this week</h2>
+          </div>
+          <span class="section-tag">Blockchain · Self-improvement · AI</span>
+        </div>
+        <div class="section-copy">This section mirrors the topics you gave: one best episode each for blockchain, self-improvement, and AI.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Blockchain podcast</h3><span class="mini">Show / guest</span></div>
+            <p>Paste the episode, add why it matters, and optionally include the best timestamp.</p>
+            <div class="pill-row"><span class="pill accent">Blockchain</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>Self-improvement podcast</h3><span class="mini">Show / guest</span></div>
+            <p>Pick the episode with the most actionable idea.</p>
+            <div class="pill-row"><span class="pill success">Self-improvement</span></div>
+          </article>
+          <article class="item">
+            <div class="item-top"><h3>AI podcast</h3><span class="mini">Show / guest</span></div>
+            <p>Pick either deep technical signal or strong strategic framing.</p>
+            <div class="pill-row"><span class="pill purple">AI</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="idea">
+        <div class="section-head">
+          <div>
+            <small>Cross-domain signal</small>
+            <h2>Most innovative idea being discussed this week</h2>
+          </div>
+          <span class="section-tag">Any subject</span>
+        </div>
+        <div class="section-copy">This is the one concept worth remembering. It can come from crypto, AI, product design, policy, research, or something completely outside your core fields.</div>
+        <div class="items">
+          <article class="item">
+            <div class="item-top"><h3>Standout idea</h3><span class="mini">Source</span></div>
+            <p>Write 3–5 lines on what the idea is and why it feels genuinely new or useful.</p>
+            <div class="pill-row"><span class="pill accent">Innovation</span><span class="pill blue">Cross-domain</span></div>
+          </article>
+        </div>
+        <details>
+          <summary><span>Future automation note</span><span>+</span></summary>
+          <div class="detail-body">
+            <div>This page is already structured with stable section IDs, so a script can later replace content inside each section automatically.</div>
+            <div>The easiest next step is storing each weekly edition as a JSON file and rendering it into the same layout.</div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <div>This is a reading website, not an email workflow.</div>
+      <div>Host it free on GitHub Pages by keeping this file as <strong>index.html</strong>.</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.querySelector('[data-theme-toggle]');
+      const root = document.documentElement;
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', theme);
+      const icons = {
+        dark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        light: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>'
+      };
+      function paint() {
+        toggle.innerHTML = theme === 'dark' ? icons.light : icons.dark;
+        toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      paint();
+      toggle.addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+        paint();
+      });
+    })();
+  </script>
+</body>
+</html>
